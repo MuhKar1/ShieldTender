@@ -17,6 +17,10 @@ scripts/.spec.json
 # Local devnet test record (contains a demo bid nonce)
 devnet-transactions.json
 
+# Generated Noir prover inputs (contain per-run secrets like the bid nonce)
+circuits/Prover.toml
+commit_helper/Prover.toml
+
 # Environment files
 .env
 .env.*
