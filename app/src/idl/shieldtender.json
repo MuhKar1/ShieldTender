@@ -1,0 +1,1460 @@
+{
+  "address": "6J9MEgHucpb8Tamwtf6WBe7rZZkW1Pd7FE7RkURZ236q",
+  "metadata": {
+    "name": "shieldtender",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "approve_bidder",
+      "docs": [
+        "Registrar (not the buyer) approves a bidder before the bid deadline."
+      ],
+      "discriminator": [
+        63,
+        174,
+        21,
+        178,
+        172,
+        136,
+        32,
+        125
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true
+        },
+        {
+          "name": "registrar",
+          "docs": [
+            "The tender's independent registrar, not the buyer. Pays the PDA rent."
+          ],
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "tender"
+          ]
+        },
+        {
+          "name": "approved_bidder",
+          "docs": [
+            "One approval PDA per tender and wallet prevents duplicate list entries."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  112,
+                  112,
+                  114,
+                  111,
+                  118,
+                  101,
+                  100,
+                  95,
+                  98,
+                  105,
+                  100,
+                  100,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              },
+              {
+                "kind": "arg",
+                "path": "bidder"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "bidder",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "approve_milestone",
+      "docs": [
+        "Collect configured multisig approvals and release 40%, then 60%."
+      ],
+      "discriminator": [
+        145,
+        85,
+        92,
+        60,
+        50,
+        130,
+        219,
+        106
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "vault_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              }
+            ]
+          }
+        },
+        {
+          "name": "winner_token_account",
+          "docs": [
+            "The winner's token account recorded during permissionless finalization."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_tender",
+      "docs": [
+        "Buyer cancels the tender and refunds the escrow (Active → Cancelled)."
+      ],
+      "discriminator": [
+        34,
+        47,
+        225,
+        64,
+        53,
+        85,
+        110,
+        37
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "tender"
+          ]
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "vault_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buyer_token_account",
+          "docs": [
+            "Buyer's token account that receives the refund."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_delivery",
+      "docs": [
+        "Winner claims delivery of the current milestone before its deadline."
+      ],
+      "discriminator": [
+        3,
+        78,
+        164,
+        198,
+        14,
+        81,
+        18,
+        252
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true
+        },
+        {
+          "name": "winner",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "commit_bid",
+      "docs": [
+        "Supplier records one immutable sealed-bid commitment for this tender."
+      ],
+      "discriminator": [
+        149,
+        237,
+        198,
+        113,
+        53,
+        66,
+        70,
+        76
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true
+        },
+        {
+          "name": "bid",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  105,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              },
+              {
+                "kind": "account",
+                "path": "bidder"
+              }
+            ]
+          }
+        },
+        {
+          "name": "approved_bidder",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  112,
+                  112,
+                  114,
+                  111,
+                  118,
+                  101,
+                  100,
+                  95,
+                  98,
+                  105,
+                  100,
+                  100,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              },
+              {
+                "kind": "account",
+                "path": "bidder"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bidder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "finalize_winner",
+      "docs": [
+        "Anyone triggers ranking after the deadline; the program verifies every registered bid."
+      ],
+      "discriminator": [
+        146,
+        228,
+        187,
+        253,
+        58,
+        192,
+        194,
+        177
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "vault_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buyer_token_account",
+          "writable": true
+        },
+        {
+          "name": "winner_token_account",
+          "docs": [
+            "The selected account is checked against the lowest revealed bidder at runtime."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_tender",
+      "docs": [
+        "Lock the buyer's `max_budget` into the escrow vault and open the tender."
+      ],
+      "discriminator": [
+        209,
+        239,
+        55,
+        105,
+        195,
+        125,
+        42,
+        9
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "docs": [
+            "The buyer funding the escrow."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_mint",
+          "docs": [
+            "SPL token mint the escrow is denominated in."
+          ]
+        },
+        {
+          "name": "buyer_token_account",
+          "docs": [
+            "Buyer's token account holding the funds to lock."
+          ],
+          "writable": true
+        },
+        {
+          "name": "vault_account",
+          "docs": [
+            "Escrow vault token account PDA. Owned by itself (the PDA) so only the",
+            "program can authorize transfers out of it."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "max_budget",
+          "type": "u64"
+        },
+        {
+          "name": "registrar",
+          "type": "pubkey"
+        },
+        {
+          "name": "regulator_pub_key_x",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "regulator_pub_key_y",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "approvers",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "approval_threshold",
+          "type": "u8"
+        },
+        {
+          "name": "bid_deadline",
+          "type": "i64"
+        },
+        {
+          "name": "reveal_deadline",
+          "type": "i64"
+        },
+        {
+          "name": "delivery_window",
+          "type": "i64"
+        },
+        {
+          "name": "review_window",
+          "type": "i64"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "reclaim_undelivered",
+      "docs": [
+        "Anyone refunds unreleased escrow if the winner does not claim delivery in time."
+      ],
+      "discriminator": [
+        202,
+        147,
+        227,
+        196,
+        190,
+        159,
+        50,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "vault_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buyer_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "release_after_review",
+      "docs": [
+        "Anyone releases the current tranche once the review window passes with no approver action."
+      ],
+      "discriminator": [
+        166,
+        250,
+        3,
+        104,
+        87,
+        93,
+        133,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "vault_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              }
+            ]
+          }
+        },
+        {
+          "name": "winner_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "reveal_bid",
+      "docs": [
+        "Bidder reveals after the close time using a proof tied to the original commitment."
+      ],
+      "discriminator": [
+        48,
+        73,
+        28,
+        255,
+        202,
+        126,
+        236,
+        196
+      ],
+      "accounts": [
+        {
+          "name": "tender",
+          "writable": true
+        },
+        {
+          "name": "bid",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  105,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tender"
+              },
+              {
+                "kind": "account",
+                "path": "bidder"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bidder",
+          "signer": true
+        },
+        {
+          "name": "zk_verifier",
+          "address": "84CLnfDkp1kZyE69a7FDG1yG9BSZ5DfRbC8tk1AhjrmT"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "proof",
+          "type": "bytes"
+        },
+        {
+          "name": "public_witness",
+          "type": "bytes"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "ApprovedBidder",
+      "discriminator": [
+        41,
+        136,
+        97,
+        24,
+        75,
+        53,
+        151,
+        239
+      ]
+    },
+    {
+      "name": "Bid",
+      "discriminator": [
+        143,
+        246,
+        48,
+        245,
+        42,
+        145,
+        180,
+        88
+      ]
+    },
+    {
+      "name": "Tender",
+      "discriminator": [
+        168,
+        234,
+        132,
+        162,
+        99,
+        159,
+        184,
+        91
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "BidRevealed",
+      "discriminator": [
+        227,
+        144,
+        125,
+        229,
+        28,
+        109,
+        18,
+        209
+      ]
+    },
+    {
+      "name": "DeliveryClaimed",
+      "discriminator": [
+        249,
+        14,
+        56,
+        194,
+        191,
+        68,
+        195,
+        57
+      ]
+    },
+    {
+      "name": "DeliveryDefaulted",
+      "discriminator": [
+        195,
+        8,
+        219,
+        42,
+        90,
+        92,
+        216,
+        56
+      ]
+    },
+    {
+      "name": "MilestoneApprovalRecorded",
+      "discriminator": [
+        153,
+        188,
+        210,
+        39,
+        115,
+        246,
+        9,
+        39
+      ]
+    },
+    {
+      "name": "MilestoneApproved",
+      "discriminator": [
+        40,
+        109,
+        159,
+        144,
+        169,
+        230,
+        35,
+        229
+      ]
+    },
+    {
+      "name": "TenderCancelled",
+      "discriminator": [
+        231,
+        156,
+        105,
+        169,
+        230,
+        231,
+        53,
+        171
+      ]
+    },
+    {
+      "name": "TenderInitialized",
+      "discriminator": [
+        115,
+        247,
+        110,
+        124,
+        91,
+        75,
+        101,
+        239
+      ]
+    },
+    {
+      "name": "WinnerRevealed",
+      "discriminator": [
+        89,
+        83,
+        8,
+        216,
+        218,
+        17,
+        22,
+        7
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidState",
+      "msg": "The tender is not in the correct state for this operation."
+    },
+    {
+      "code": 6001,
+      "name": "Unauthorized",
+      "msg": "Unauthorized action."
+    },
+    {
+      "code": 6002,
+      "name": "InvalidBudget",
+      "msg": "The maximum budget must be greater than zero."
+    },
+    {
+      "code": 6003,
+      "name": "InvalidMint",
+      "msg": "The provided mint does not match the tender's mint."
+    },
+    {
+      "code": 6004,
+      "name": "InvalidWinnerTokenAccount",
+      "msg": "The provided token account is not owned by the selected winner."
+    },
+    {
+      "code": 6005,
+      "name": "InvalidProof",
+      "msg": "The Sunspot proof or public witness is invalid for this tender."
+    },
+    {
+      "code": 6006,
+      "name": "InvalidCommitment",
+      "msg": "The sealed bid commitment must be nonzero."
+    },
+    {
+      "code": 6007,
+      "name": "InvalidMultisig",
+      "msg": "The tender multisig configuration is invalid."
+    },
+    {
+      "code": 6008,
+      "name": "InvalidApproval",
+      "msg": "This signer is not an authorized approver or has already approved this milestone."
+    },
+    {
+      "code": 6009,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow while calculating a payout."
+    },
+    {
+      "code": 6010,
+      "name": "InvalidDeadline",
+      "msg": "The bid or reveal deadline is invalid for this operation."
+    },
+    {
+      "code": 6011,
+      "name": "TooManyBids",
+      "msg": "The maximum number of bids for this tender has been reached."
+    },
+    {
+      "code": 6012,
+      "name": "IncompleteBidSet",
+      "msg": "Bid accounts do not match the complete committed-bid registry."
+    },
+    {
+      "code": 6013,
+      "name": "NoRevealedBids",
+      "msg": "No valid revealed bids are available for ranking."
+    },
+    {
+      "code": 6014,
+      "name": "BidderNotApproved",
+      "msg": "This wallet is not on the registrar-approved bidder list."
+    },
+    {
+      "code": 6015,
+      "name": "InvalidRegistrar",
+      "msg": "The registrar must be a non-default key that is not the buyer."
+    },
+    {
+      "code": 6016,
+      "name": "InvalidWindow",
+      "msg": "Delivery and review windows must be greater than zero."
+    },
+    {
+      "code": 6017,
+      "name": "UnsupportedTokenProgram",
+      "msg": "Only the classic SPL Token program is supported for escrow mints."
+    },
+    {
+      "code": 6018,
+      "name": "InvalidTenderMetadata",
+      "msg": "Tender title and description are required and must fit within their byte limits."
+    }
+  ],
+  "types": [
+    {
+      "name": "ApprovedBidder",
+      "docs": [
+        "Registrar-approved wallet record. A PDA per bidder avoids growing Tender's",
+        "account-validation stack while keeping approval explicit and unique."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "bidder",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bid",
+      "docs": [
+        "One immutable sealed-bid commitment per supplier and tender."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "bidder",
+            "type": "pubkey"
+          },
+          {
+            "name": "commitment",
+            "docs": [
+              "BN254 field value encoded big-endian, matching Sunspot public witnesses."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "revealed_amount",
+            "type": "u64"
+          },
+          {
+            "name": "revealed",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BidRevealed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "bidder",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeliveryClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "winner",
+            "type": "pubkey"
+          },
+          {
+            "name": "milestone",
+            "type": "u8"
+          },
+          {
+            "name": "claimed_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeliveryDefaulted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "milestone",
+            "type": "u8"
+          },
+          {
+            "name": "refunded",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MilestoneApprovalRecorded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "milestone",
+            "type": "u8"
+          },
+          {
+            "name": "approvals",
+            "type": "u8"
+          },
+          {
+            "name": "threshold",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MilestoneApproved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "winner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Tender",
+      "docs": [
+        "On-chain escrow record. Buyer funds are locked in a token vault PDA while the",
+        "tender is `Active` and released in two multisig-approved milestones after",
+        "winner selection, or refunded by `cancel_tender` while still Active."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "docs": [
+              "The buyer (procuring entity) who funded the escrow and controls the workflow."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "registrar",
+            "docs": [
+              "Independent registrar that approves eligible bidder wallets."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "token_mint",
+            "docs": [
+              "The SPL token mint the escrow is denominated in."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "max_budget",
+            "docs": [
+              "Maximum locked budget; also the upper bound enforced by the Noir circuit."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bid_deadline",
+            "docs": [
+              "Buyer-set Unix timestamp after which commitments close and bids may reveal."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "reveal_deadline",
+            "docs": [
+              "Buyer-set cutoff after which anyone may finalize the ranking."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "docs": [
+              "Current stage of the two-stage escrow state machine."
+            ],
+            "type": {
+              "defined": {
+                "name": "TenderStatus"
+              }
+            }
+          },
+          {
+            "name": "regulator_pub_key_x",
+            "docs": [
+              "Regulator public key (x coordinate) used to verify supplier pre-qualification."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "regulator_pub_key_y",
+            "docs": [
+              "Regulator public key (y coordinate)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "winner",
+            "docs": [
+              "Lowest valid revealed bidder, set by permissionless finalization."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "winner_token_account",
+            "docs": [
+              "Winner token account set during permissionless finalization."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "winning_bid_amount",
+            "type": "u64"
+          },
+          {
+            "name": "bidders",
+            "docs": [
+              "Complete bounded participant registry checked when finalizing the winner."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                10
+              ]
+            }
+          },
+          {
+            "name": "bid_count",
+            "type": "u8"
+          },
+          {
+            "name": "approved_bidder_count",
+            "type": "u8"
+          },
+          {
+            "name": "revealed_count",
+            "docs": [
+              "Count of bids whose commitment opening and proof passed reveal validation."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "approvers",
+            "docs": [
+              "Multisig approvers configured by the buyer at tender creation (max 5)."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                5
+              ]
+            }
+          },
+          {
+            "name": "approver_count",
+            "type": "u8"
+          },
+          {
+            "name": "approval_threshold",
+            "type": "u8"
+          },
+          {
+            "name": "milestone",
+            "docs": [
+              "0 before milestone 1, 1 while milestone 2 is pending, 2 after completion."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "approval_bitmap",
+            "docs": [
+              "Approver bits recorded for the currently pending milestone."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "delivery_window",
+            "docs": [
+              "Seconds the winner has to claim delivery for each milestone."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "review_window",
+            "docs": [
+              "Seconds approvers have to act after a delivery claim before anyone can release payment."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "milestone_started_at",
+            "docs": [
+              "Start of the current milestone's delivery window."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "claimed_at",
+            "docs": [
+              "Time the winner claimed delivery for the current milestone; zero means no claim."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "vault_bump",
+            "docs": [
+              "Bump seed of the vault token account PDA."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "title",
+            "docs": [
+              "Human-readable tender name shown to buyers and prospective bidders."
+            ],
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "docs": [
+              "Public scope and requirements for the work being procured."
+            ],
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TenderCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "refunded",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TenderInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "max_budget",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TenderStatus",
+      "docs": [
+        "Lifecycle of a tender escrow:",
+        "",
+        "```text",
+        "Active ──finalize_winner──▶ PendingDelivery ──approve_milestone ×2──▶ Completed",
+        "│",
+        "└──────────cancel_tender (refund to buyer)───────────────────▶ Cancelled",
+        "PendingDelivery ──reclaim_undelivered──▶ Defaulted",
+        "```"
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Active"
+          },
+          {
+            "name": "PendingDelivery"
+          },
+          {
+            "name": "Completed"
+          },
+          {
+            "name": "Cancelled"
+          },
+          {
+            "name": "Defaulted"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WinnerRevealed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tender",
+            "type": "pubkey"
+          },
+          {
+            "name": "winner",
+            "type": "pubkey"
+          },
+          {
+            "name": "winning_bid_amount",
+            "type": "u64"
+          },
+          {
+            "name": "refunded",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "VAULT_SEED",
+      "docs": [
+        "Seed for the escrow vault token account PDA.",
+        "",
+        "The vault is derived as `[VAULT_SEED, tender.key()]`, so every tender owns a",
+        "unique, deterministic token account that only the program can authorize."
+      ],
+      "type": "bytes",
+      "value": "[118, 97, 117, 108, 116]"
+    }
+  ]
+}

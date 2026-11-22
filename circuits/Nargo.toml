@@ -1,0 +1,12 @@
+[package]
+name = "circuits"
+type = "bin"
+authors = [""]
+# Noir beta releases do not satisfy Nargo's package `compiler_version`
+# requirement parser; the repo's pinned toolchain is documented in README.md.
+
+[dependencies]
+# Vendored implementation of the Noir Poseidon library. Runtime code lives in
+# vendor/poseidon/src/poseidon/bn254.nr; its tests and tooling are not
+# dependencies of the main ShieldTender circuit.
+poseidon = { path = "vendor/poseidon" }

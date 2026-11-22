@@ -1,0 +1,24 @@
+.anchor
+.DS_Store
+target
+**/*.rs.bk
+node_modules
+test-ledger
+.yarn
+.surfpool
+scripts/.spec.json
+
+# Next.js build output
+.next
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Local devnet test record (contains a demo bid nonce)
+devnet-transactions.json
+
+# Environment files
+.env
+.env.*
+!.env.example
+
