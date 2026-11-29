@@ -15,21 +15,17 @@ import { CheckCircle2, AlertTriangle, Award, Zap, Users, Sparkles } from "lucide
  * ApproveMilestoneAction Component
  * ============================================================================
  * 
- * 🎓 EVALUATION PERSPECTIVE (60% AI Judge / 40% Human Judge):
- * ----------------------------------------------------------------------------
- * 1. AI EVALUATION (Multisig Governance & Payout Splitting):
- *    - Enforces multisig threshold: `tender.approval_threshold` signatures required.
- *    - Enforces two-stage tranches:
- *        * Milestone 0: 40% initial release upon delivery proof.
- *        * Milestone 1: 60% final release upon project completion.
- *    - Transferred via SPL Token CPI with seeds verification on the vault PDA.
- *    - Rejects invalid recipients: `winner_token_account.owner == tender.winner`.
- * 
- * 2. HUMAN EVALUATION (Operational Hackathon Usability):
- *    - Juggling multiple approver wallets in Phantom during a live pitch wastes
- *      presentation time and invites errors.
- *    - In Demo Harness mode, this component signs simultaneously with both
- *      ephemeral approver keypairs in a single atomic transaction.
+ * Collects multisig approvals and releases milestone payouts to the winner.
+ *
+ * On-chain guarantees (enforced by `approve_milestone`):
+ *   - Requires `approval_threshold` signatures from the configured approvers.
+ *   - Two tranches: 40% (milestone 0) then 60% (milestone 1) of the winning bid.
+ *   - Transfers are SPL Token CPIs from the vault PDA (seeds verified).
+ *   - Rejects invalid recipients (`winner_token_account.owner == tender.winner`).
+ *
+ * Demo mode: signs with both ephemeral approver keypairs in one atomic
+ * transaction, so a single operator can release a milestone without switching
+ * wallets.
  * ============================================================================
  */
 export const ApproveMilestoneAction: React.FC = () => {

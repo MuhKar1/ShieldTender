@@ -20,22 +20,20 @@ import { Building2, Plus, Trash2, Zap, ShieldAlert, Sparkles, Check } from "luci
  * InitializeTenderAction Component
  * ============================================================================
  * 
- * 🎓 EVALUATION PERSPECTIVE (60% AI Judge / 40% Human Judge):
- * ----------------------------------------------------------------------------
- * 1. AI EVALUATION:
- *    - Validates bounds: Title <= 80 bytes, Scope <= 300 bytes (Solana MTU limit).
- *    - Validates on-chain invariants: `tokenMint` must be classic SPL, buyer ATA
- *      must possess sufficient balance for `maxBudget`.
- *    - Enforces anti-collusion separation: `registrar != authority`.
- *    - Configures multi-signature threshold: M of N approvers (2 <= threshold <= N <= 5).
- *    - Records uncompressed SECP256K1 regulator public key coordinates (X, Y)
- *      which the Noir ZK circuit binds to during the Groth16 reveal phase.
- * 
- * 2. HUMAN EVALUATION:
- *    - Includes a 1-Click "Hackathon Demo Setup" button that auto-populates
- *      cryptographically valid ephemeral authority keypairs.
- *    - Eliminates manual input of 64-byte hex keys and 5 wallet addresses during
- *      live pitches, avoiding live demonstration failure.
+ * Lets the buyer publish the procurement scope and lock `max_budget` into the
+ * program-owned escrow vault, opening the tender.
+ *
+ * Validation performed before sending:
+ *   - Title ≤ 80 bytes and scope/description ≤ 300 bytes (Solana MTU limit).
+ *   - `tokenMint` must be a classic SPL mint; the buyer's ATA must hold enough
+ *     funds for `max_budget`.
+ *   - Anti-collusion: `registrar != authority`.
+ *   - Multisig threshold: 2 ≤ threshold ≤ N ≤ 5 approvers.
+ *   - Records the uncompressed secp256k1 regulator public key (X, Y), which the
+ *     Noir circuit binds into every Groth16 reveal proof.
+ *
+ * Demo mode: a "1-Click Auto-Fill" button populates ephemeral registrar and
+ * approver keypairs so the demo runs without juggling multiple wallets.
  * ============================================================================
  */
 export const InitializeTenderAction: React.FC = () => {
@@ -72,7 +70,7 @@ export const InitializeTenderAction: React.FC = () => {
   const [demoModeActive, setDemoModeActive] = useState<boolean>(false);
 
   /**
-   * One-Click Hackathon Setup: Generates and populates ephemeral demo authorities
+   * One-Click Demo Setup: Generates and populates ephemeral demo authorities
    */
   const handleApplyDemoSetup = () => {
     const demo = getOrCreateDemoKeys();
@@ -83,7 +81,7 @@ export const InitializeTenderAction: React.FC = () => {
     ]);
     setApprovalThreshold(2);
     setRegulatorKeyHex(DEFAULT_REGULATOR_PUBKEY_HEX);
-    setBidDelaySeconds("90"); // 90s for live presentation
+    setBidDelaySeconds("90"); // 90s for live demo
     setRevealDelaySeconds("90");
     setMaxBudget("10");
     setTitle("Devnet Solar Microgrid Procurement");
@@ -220,12 +218,12 @@ export const InitializeTenderAction: React.FC = () => {
         </span>
       </div>
 
-      {/* ⚡ One-Click Hackathon Presentation Helper */}
+      {/* ⚡ One-Click Demo Helper */}
       <div className="bg-gradient-to-r from-indigo-950/80 via-slate-900 to-indigo-950/80 border border-indigo-500/30 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mb-1">
             <Sparkles className="w-3 h-3 text-indigo-400" />
-            Hackathon Live Pitch Mode
+            Demo Mode
           </span>
           <h3 className="text-sm font-semibold text-slate-100">Auto-Generate Demo Authorities</h3>
           <p className="text-xs text-slate-400 mt-0.5 max-w-xl">

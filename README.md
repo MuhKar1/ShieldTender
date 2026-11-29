@@ -7,49 +7,6 @@ ShieldTender is a confidential, regulator-gated procurement escrow protocol buil
 
 ---
 
-## 0. Hackathon Evaluation Architecture: 60% AI Evaluation & 40% Human Evaluation
-
-ShieldTender is purpose-built to satisfy both **formal algorithmic audit standards (60% AI evaluation)** and **practical operational clarity (40% Human evaluation)**.
-
-```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                              EVALUATION DUAL-CRITERIA                                  │
-├───────────────────────────────────────────┬────────────────────────────────────────────┤
-│ 🤖 60% AI Evaluation                      │ 👤 40% Human Evaluation                    │
-│ (Formal Rigor, Math & Solana Security)    │ (Operational Usability & Demo Execution)   │
-├───────────────────────────────────────────┼────────────────────────────────────────────┤
-│ • Groth16 ZK-SNARK verifier CPI           │ • 1-Click Demo Authority Harness           │
-│ • Domain-bound Poseidon commitments       │ • 0 wallet-switching friction in demo     │
-│ • SECP256K1 ECDSA pre-qualification sigs  │ • Well-partitioned Buyer Console           │
-│ • Enforced separation of powers on-chain  │ • Live countdown timers & visual states    │
-│ • Token-2022 rejection & math overflow checks│ • Instant Solana Explorer tx audit links│
-└───────────────────────────────────────────┴────────────────────────────────────────────┘
-```
-
-### A. The 60% AI Evaluation: Cryptographic & Smart Contract Rigor
-1. **Zero-Knowledge Soundness & Completeness (`circuits/src/main.nr`):**
-   - The circuit generates an arithmetic constraint system (ACIR) compiled to Groth16.
-   - It proves: (1) An ECDSA SECP256K1 signature from the regulator certifies the supplier wallet, (2) $0 < \text{bid\_amount} \le \text{max\_budget}$, and (3) The secret nonce and bid amount hash to the exact public Poseidon commitment bound to the tender and bidder limbs.
-2. **Strict Public Witness Binding (Preventing Proof Forgery):**
-   - The on-chain Anchor program checks 11 public inputs (budget, commitment, amount, bidder limbs, tender limbs, regulator coordinates) directly against its stored account state before invoking the Sunspot verifier CPI. Caller-supplied witness substitution is mathematically impossible.
-3. **Smart Contract Invariants & Bounds:**
-   - **Bounded Registry:** Exactly 10 bids maximum per tender, ensuring `finalize_winner` executes within Solana's 200,000 compute unit per-instruction budget (measured at ~47,511 CUs).
-   - **Anti-Collusion Separation:** Enforces `tender.registrar != tender.authority` (`CustomError::InvalidRegistrar`).
-   - **Token Safety:** Rejects Token-2022 extensions to prevent transfer-hook griefing during automated escrow disbursements.
-
-### B. The 40% Human Evaluation: Operational UX & The Demo Authority Harness
-1. **The Live Demo Friction Problem:**
-   - In production, the Registrar is an independent government compliance officer (e.g. PPRA official) and the Approvers form an external inspection board.
-   - In a 3-minute hackathon pitch, switching between 4 or 5 different Phantom wallet accounts (Buyer, Registrar, Bidder, Approver 1, Approver 2) creates severe cognitive fatigue, high error rates, and wastes time.
-2. **The Demo Authority Harness (`app/src/lib/demoHarness.ts`):**
-   - ShieldTender solves this by generating **cryptographically valid, isolated ephemeral keypairs** in the browser.
-   - **1-Click Auto-Fill:** The Buyer initializes the tender with valid ephemeral authority keys in one click.
-   - **Instant Demo KYC:** The supplier is approved on-chain via an atomic transaction where the connected wallet pays PDA rent while the demo registrar signs.
-   - **Atomic Committee Sign-Off:** When releasing milestones, both demo approver keypairs sign simultaneously in a single transaction.
-   - **Result:** You demonstrate the complete zero-knowledge sealed-bid auction and milestone escrow end-to-end as just Buyer and Bidder in under 90 seconds!
-
----
-
 ## 1. Separation of Powers & Roles
 
 To eliminate procurement fraud and buyer-side favoritism, ShieldTender strictly enforces separation of duties both on-chain and off-chain.

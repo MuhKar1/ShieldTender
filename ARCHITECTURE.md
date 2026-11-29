@@ -404,7 +404,7 @@ with a single wallet. Each has a clearly-defined production equivalent.
 | **Regulator key** | A deterministic secp256k1 key derived from `sha256("shieldtender-regulator-dev-key")`; the `/api/zk` server signs every bidder pubkey with it. | A regulator's real secp256k1 key (HSM/KMS); suppliers obtain an eligibility signature out-of-band after licensing. |
 | **Demo suppliers** | Two hard-coded demo supplier wallets (`DEMO_SUPPLIER_WALLETS`) are pre-listed for one-click approval. | Bidders submit their own wallets; the registrar approves each explicitly. |
 | **Bid secret storage** | Bid amount + nonce are kept in browser `localStorage` (keyed by tender+bidder) so the same device can reopen the commitment. | The bidder stores the secret in a wallet/secure enclave; the commitment is device-independent. |
-| **Deadlines** | 90s / 120s bidding & reveal windows for a fast pitch. | Days/weeks-long windows set by the buyer. |
+| **Deadlines** | 90s / 120s bidding & reveal windows for a fast demo. | Days/weeks-long windows set by the buyer. |
 | **Proving** | `/api/zk` shells out to `nargo`/`sunspot` on the Next.js server; proof is generated server-side. | Proof generation runs on the bidder's own machine/infrastructure, or an audited proving service. |
 | **Trusted setup** | `sunspot setup` produces a Groth16 keypair without a toxic-waste ceremony (safe for demo only). | A proper multi-party trusted setup ceremony (or a transparent SNARK) is mandatory. |
 | **Verifier** | Deployed on devnet (`84CLnfDkp1kZyE69a7FDG1yG9BSZ5DfRbC8tk1AhjrmT`). | A production-verified verifier, re-deployed and re-audited per circuit change. |

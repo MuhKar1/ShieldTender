@@ -14,21 +14,19 @@ import { UserCheck, AlertTriangle, Plus, CheckCircle2 } from "lucide-react";
  * ApproveBidderAction Component
  * ============================================================================
  * 
- * 🎓 EVALUATION PERSPECTIVE (60% AI Judge / 40% Human Judge):
- * ----------------------------------------------------------------------------
- * 1. AI EVALUATION (Separation of Powers & Protocol Rigor):
- *    - Smart contract enforces `has_one = registrar @ CustomError::Unauthorized`.
- *    - Buyer cannot self-approve bids (`buyer != registrar`).
- *    - Each approved bidder receives an on-chain `ApprovedBidder` PDA record derived
- *      from seeds: `[b"approved_bidder", tender, bidder]`.
- *    - Maximum 10 approved suppliers per tender to protect on-chain ranking compute bounds.
- * 
- * 2. HUMAN EVALUATION (Operational Hackathon Usability):
- *    - When running in Demo Harness mode, this component detects the ephemeral
- *      registrar keypair.
- *    - Enables a 1-Click "Instant Demo KYC: Auto-Approve" that atomically funds
- *      PDA rent and signs with the registrar keypair without forcing the presenter
- *      to switch accounts in Phantom.
+ * Lets the independent registrar whitelist supplier wallets for the selected
+ * tender.
+ *
+ * On-chain guarantees (enforced by `approve_bidder`):
+ *   - Only the tender's registrar may approve (`has_one = registrar`).
+ *   - The buyer cannot self-approve (registrar != authority).
+ *   - Each approval is an `ApprovedBidder` PDA derived from
+ *     `["approved_bidder", tender, bidder]`.
+ *   - At most 10 suppliers may be approved per tender.
+ *
+ * Demo mode: when the tender was created with the demo harness, this component
+ * auto-approves the pre-listed demo suppliers using the ephemeral registrar
+ * keypair in a single transaction (no manual wallet switching).
  * ============================================================================
  */
 export const ApproveBidderAction: React.FC = () => {

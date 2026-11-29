@@ -37,18 +37,16 @@ import {
  * ShieldTenderContent — Main Dashboard Application
  * ============================================================================
  * 
- * 🎓 EVALUATION PERSPECTIVE (60% AI Judge / 40% Human Judge):
- * ----------------------------------------------------------------------------
- * 1. AI EVALUATION:
- *    - Strict separation of state-driven lifecycle (Draft -> Active -> PendingDelivery -> Completed/Cancelled).
- *    - Real-time WebSockets account subscription (`connection.onProgramAccountChange`)
- *      with interval fallback keeps on-chain state perfectly synchronized.
- *    - Strict role gating on instructions prevents unauthorized state transitions.
- * 
- * 2. HUMAN EVALUATION:
- *    - Well-partitioned Buyer UI separating Tender Creation, Supplier KYC,
- *      Auction Resolution, and Milestone Settlement.
- *    - Intuitive visual hierarchy with live countdown badges and instant feedback.
+ * Renders the buyer and seller dashboards and orchestrates the procurement
+ * lifecycle:
+ *
+ *   - State-driven workflow (Create → Approve → Commit → Reveal → Finalize →
+ *     Release), enforced on-chain by the Anchor program's state machine.
+ *   - Real-time account subscription (`connection.onProgramAccountChange`) with an
+ *     interval fallback keeps on-chain state synchronized across wallets.
+ *   - Role-gated action panels prevent unauthorized state transitions.
+ *   - Partitioned UI sections (Tender Creation, Supplier Approval, Auction
+ *     Resolution, Milestone Settlement) with live countdowns and tx links.
  * ============================================================================
  */
 function ShieldTenderContent() {

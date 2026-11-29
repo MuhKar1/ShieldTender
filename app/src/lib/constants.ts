@@ -13,8 +13,8 @@ export const VAULT_SEED = Buffer.from("vault");
 export const BID_SEED = Buffer.from("bid");
 export const APPROVED_BIDDER_SEED = Buffer.from("approved_bidder");
 
-// Demo supplier wallets surfaced in the registrar approval flow so a hackathon
-// demo can pre-approve both suppliers with a single "Auto Approve" click.
+// Demo supplier wallets surfaced in the registrar approval flow so a demo can
+// pre-approve both suppliers with a single "Auto Approve" click.
 export const DEMO_SUPPLIER_WALLETS = [
   "4cVurxWiG3AaVXbw6kgGMPAA6h43U3axvqN7FhCKCyfu",
   "Gk1RsTnMKosNzizUHsdxojpzCSdkiqeTpVDjR2HXJHhL",
