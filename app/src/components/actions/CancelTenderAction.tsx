@@ -5,6 +5,7 @@ import { useTender } from "../../context/TenderContext";
 import { PublicKey } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { getVaultPda } from "../../lib/anchorClient";
+import { friendlyError } from "../../lib/errors";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
 export const CancelTenderAction: React.FC = () => {
@@ -59,7 +60,7 @@ export const CancelTenderAction: React.FC = () => {
       addLog(`Transaction Signature: ${tx}`);
       await fetchTenderData();
     } catch (err: any) {
-      addLog(`Cancellation error: ${err.message}`);
+      addLog(`Cancellation error: ${friendlyError(err)}`);
     } finally {
       setIsProcessing(false);
     }

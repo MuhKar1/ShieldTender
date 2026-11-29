@@ -21,6 +21,9 @@ devnet-transactions.json
 circuits/Prover.toml
 commit_helper/Prover.toml
 
+# Local Nargo + Sunspot binaries (fallback for the /api/zk proving route)
+bin/
+
 # Environment files
 .env
 .env.*

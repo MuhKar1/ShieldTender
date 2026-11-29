@@ -6,6 +6,7 @@ import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { AlertTriangle, CheckCircle2, Clock, RotateCcw } from "lucide-react";
 import { useTender } from "../../context/TenderContext";
 import { getVaultPda } from "../../lib/anchorClient";
+import { friendlyError } from "../../lib/errors";
 
 export const DeliveryTimeoutActions: React.FC = () => {
   const {
@@ -44,7 +45,7 @@ export const DeliveryTimeoutActions: React.FC = () => {
       addLog(`${label} completed. Tx: ${signature}`);
       await fetchTenderData();
     } catch (err: any) {
-      addLog(`${label} failed: ${err.message}`);
+      addLog(`${label} failed: ${friendlyError(err)}`);
     } finally {
       setIsProcessing(false);
     }

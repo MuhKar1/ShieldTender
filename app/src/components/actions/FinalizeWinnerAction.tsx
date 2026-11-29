@@ -5,7 +5,8 @@ import { useTender } from "../../context/TenderContext";
 import { PublicKey } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, getAssociatedTokenAddress, createAssociatedTokenAccountIdempotentInstruction } from "@solana/spl-token";
 import { getVaultPda, getBidPda, selectWinner } from "../../lib/anchorClient";
-import { Award, AlertTriangle, ChevronRight } from "lucide-react";
+import { friendlyError } from "../../lib/errors";
+import { Award, AlertTriangle, ChevronRight, CheckCircle2 } from "lucide-react";
 
 export const FinalizeWinnerAction: React.FC = () => {
   const {
@@ -13,6 +14,7 @@ export const FinalizeWinnerAction: React.FC = () => {
     wallet,
     tenderPubkeyStr,
     tenderData,
+    tenderStatus,
     bidAccounts,
     tokenMint,
     buyerTokenAccount,
@@ -23,6 +25,8 @@ export const FinalizeWinnerAction: React.FC = () => {
     isProcessing,
     setIsProcessing,
   } = useTender();
+
+  const finalized = tenderStatus === "PendingDelivery" || tenderStatus === "Completed";
 
   const handleFinalizeWinner = async () => {
     if (!program || !tenderPubkeyStr || !tenderData || !wallet.publicKey) {
@@ -80,7 +84,7 @@ export const FinalizeWinnerAction: React.FC = () => {
       setCurrentStep(6);
       await fetchTenderData();
     } catch (err: any) {
-      addLog(`Finalization result: ${err.message}`);
+      addLog(`Finalization result: ${friendlyError(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -104,11 +108,17 @@ export const FinalizeWinnerAction: React.FC = () => {
         </span>
       </div>
 
-      {!rankingAvailable && (
+      {finalized && (
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm font-semibold text-emerald-300">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          Stage Complete — winner selected. Escrow moved to delivery.
+        </div>
+      )}
+
+      {!rankingAvailable && !finalized && (
         <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-amber-300 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           Finalization is only permitted once the reveal deadline has passed.
-          Use &quot;Advance Clock&quot; above to fast-forward localnet block time.
         </div>
       )}
 
@@ -119,7 +129,7 @@ export const FinalizeWinnerAction: React.FC = () => {
 
       <button
         onClick={handleFinalizeWinner}
-        disabled={isProcessing}
+        disabled={isProcessing || finalized}
         className="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-medium text-xs flex items-center justify-center gap-2 shadow"
       >
         <Award className="w-4 h-4" />

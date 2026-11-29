@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { AppWalletProvider } from "../components/AppWalletProvider";
+import "@solana/wallet-adapter-react-ui/styles.css";
 import "./globals.css";
+import { AppWalletProvider } from "../components/AppWalletProvider";
 
 export const metadata: Metadata = {
   title: "ShieldTender — Confidential Procurement & Two-Stage Escrow",

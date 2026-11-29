@@ -7,6 +7,8 @@ import { getBidPda, getApprovedBidderPda } from "../../lib/anchorClient";
 import { fetchCommitment, hexToFieldBytes } from "../../lib/zkClient";
 import { generateSecretNonce, saveBidSecret } from "../../lib/bidSecret";
 import { parseTokenAmount } from "../../lib/tokenAmount";
+import { formatCountdown } from "../../lib/time";
+import { friendlyError } from "../../lib/errors";
 import { Lock, AlertTriangle, ChevronRight } from "lucide-react";
 
 export const CommitBidAction: React.FC = () => {
@@ -17,6 +19,9 @@ export const CommitBidAction: React.FC = () => {
     tenderPubkeyStr,
     bidWindowActive,
     bidAccounts,
+    isApprovedSeller,
+    bidDeadlineSec,
+    currentBlockTime,
     tokenSymbol,
     tokenDecimals,
     setCurrentStep,
@@ -78,7 +83,7 @@ export const CommitBidAction: React.FC = () => {
       addLog(`Transaction Signature: ${tx}`);
       await fetchTenderData();
     } catch (err: any) {
-      addLog(`Commit bid error: ${err.message}`);
+      addLog(`Commit bid error: ${friendlyError(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -142,15 +147,25 @@ export const CommitBidAction: React.FC = () => {
         <p className="mt-3 leading-6 text-slate-600">The program records one commitment per approved wallet and tender. A private opening is saved in this browser so the bidder can reveal the amount later. Keep this browser data safe; losing it can make the offer impossible to reveal.</p>
       </details>
 
-      <div className="pt-2">
+      <div className="pt-2 space-y-2">
         <button
           onClick={handleCommitBid}
-          disabled={isProcessing || !bidWindowActive}
-          className="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium text-xs flex items-center justify-center gap-2 shadow"
+          disabled={isProcessing || !bidWindowActive || !isApprovedSeller}
+          className="py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-medium text-xs flex items-center justify-center gap-2 shadow"
         >
           <Lock className="w-4 h-4" />
-          Submit sealed bid
+          {isProcessing
+            ? "Committing…"
+            : bidWindowActive
+              ? `Submit sealed bid (${formatCountdown(bidDeadlineSec - currentBlockTime)} left to bid)`
+              : "Bidding closed"}
         </button>
+        {bidWindowActive && !isApprovedSeller && (
+          <p className="text-xs text-amber-300">
+            This wallet hasn&apos;t been approved by the registrar yet — the buyer
+            must approve it before you can bid.
+          </p>
+        )}
       </div>
 
       <div className="flex justify-end pt-2">

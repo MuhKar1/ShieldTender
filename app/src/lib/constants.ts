@@ -13,6 +13,13 @@ export const VAULT_SEED = Buffer.from("vault");
 export const BID_SEED = Buffer.from("bid");
 export const APPROVED_BIDDER_SEED = Buffer.from("approved_bidder");
 
+// Demo supplier wallets surfaced in the registrar approval flow so a hackathon
+// demo can pre-approve both suppliers with a single "Auto Approve" click.
+export const DEMO_SUPPLIER_WALLETS = [
+  "4cVurxWiG3AaVXbw6kgGMPAA6h43U3axvqN7FhCKCyfu",
+  "Gk1RsTnMKosNzizUHsdxojpzCSdkiqeTpVDjR2HXJHhL",
+];
+
 export const ZK_VERIFIER_PROGRAM_ID = new PublicKey(
   "84CLnfDkp1kZyE69a7FDG1yG9BSZ5DfRbC8tk1AhjrmT"
 );

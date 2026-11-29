@@ -66,6 +66,31 @@ export interface TenderData {
   vaultBump: number;
 }
 
+const TENDER_STATUS_KEY_MAP: Record<string, string> = {
+  Active: "active",
+  PendingDelivery: "pendingDelivery",
+  Completed: "completed",
+  Cancelled: "cancelled",
+  Defaulted: "defaulted",
+};
+
+/**
+ * Anchor decodes fieldless Rust enums as `{ VariantName: {} }` (Capitalized
+ * variant name), but the UI reads `status.active` / `status.pendingDelivery`
+ * etc. Normalize the decoded status object to the lowercase/camelCase keys the
+ * app expects.
+ */
+export function normalizeTenderStatus(status: unknown): TenderData["status"] {
+  const normalized: Record<string, unknown> = {};
+  if (status && typeof status === "object") {
+    for (const [key, value] of Object.entries(status as Record<string, unknown>)) {
+      normalized[TENDER_STATUS_KEY_MAP[key] ?? key] = value;
+    }
+  }
+  return normalized as TenderData["status"];
+}
+
+
 export interface BidData {
   publicKey: PublicKey;
   tender: PublicKey;

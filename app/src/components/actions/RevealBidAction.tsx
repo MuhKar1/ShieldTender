@@ -8,6 +8,8 @@ import { getBidPda } from "../../lib/anchorClient";
 import { fetchProof } from "../../lib/zkClient";
 import { loadBidSecret } from "../../lib/bidSecret";
 import { ZK_VERIFIER_PROGRAM_ID } from "../../lib/constants";
+import { formatCountdown } from "../../lib/time";
+import { friendlyError } from "../../lib/errors";
 import { Eye, AlertTriangle } from "lucide-react";
 
 export const RevealBidAction: React.FC = () => {
@@ -19,6 +21,7 @@ export const RevealBidAction: React.FC = () => {
     revealWindowActive,
     currentBlockTime,
     bidDeadlineSec,
+    revealDeadlineSec,
     addLog,
     fetchTenderData,
     isProcessing,
@@ -79,7 +82,7 @@ export const RevealBidAction: React.FC = () => {
       addLog(`Bid revealed successfully! Tx: ${tx}`);
       await fetchTenderData();
     } catch (err: any) {
-      addLog(`Reveal bid error: ${err.message}`);
+      addLog(`Reveal bid error: ${friendlyError(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -126,11 +129,15 @@ export const RevealBidAction: React.FC = () => {
       <div className="pt-2">
         <button
           onClick={handleRevealBid}
-          disabled={isProcessing}
-          className="py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium text-xs flex items-center justify-center gap-2 shadow"
+          disabled={isProcessing || !revealWindowActive}
+          className="py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-medium text-xs flex items-center justify-center gap-2 shadow"
         >
           <Eye className="w-4 h-4" />
-          Reveal my bid
+          {isProcessing
+            ? "Revealing…"
+            : revealWindowActive
+              ? `Reveal my bid (${formatCountdown(revealDeadlineSec - currentBlockTime)} until reveal closes)`
+              : "Reveal closed"}
         </button>
       </div>
 

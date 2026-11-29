@@ -14,6 +14,47 @@ export const dynamic = "force-dynamic";
 
 const REGULATOR_SEED = "shieldtender-regulator-dev-key";
 
+function resolveBinary(name: string, rootDir: string): string {
+  const home = process.env.HOME || "/home/muhoro";
+  const candidates = [
+    join(rootDir, "bin", name),
+    join(rootDir, "..", "bin", name),
+    join(home, ".nargo", "bin", name),
+    join(home, ".local", "bin", name),
+    join(home, ".cargo", "bin", name),
+    join(home, "go", "bin", name),
+    `/usr/local/bin/${name}`,
+    `/usr/bin/${name}`,
+    `/home/muhoro/.nargo/bin/${name}`,
+    `/home/muhoro/.local/bin/${name}`,
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  return name;
+}
+
+function executionEnv(rootDir: string): NodeJS.ProcessEnv {
+  const home = process.env.HOME || "/home/muhoro";
+  const extraPaths = [
+    join(rootDir, "bin"),
+    join(rootDir, "..", "bin"),
+    join(home, ".nargo", "bin"),
+    join(home, ".local", "bin"),
+    join(home, ".cargo", "bin"),
+    join(home, "go", "bin"),
+    "/usr/local/bin",
+    "/usr/bin",
+  ];
+  return {
+    ...process.env,
+    HOME: "/tmp/nargo_home",
+    XDG_CACHE_HOME: "/tmp/nargo_home/.cache",
+    NARGO_HOME: "/tmp/nargo_home/.nargo",
+    PATH: `${extraPaths.join(":")}:${process.env.PATH || ""}`,
+  };
+}
+
 function repoRoot(): string {
   if (existsSync(join(process.cwd(), "commit_helper"))) return process.cwd();
   if (existsSync(join(process.cwd(), "..", "commit_helper"))) {
@@ -87,9 +128,14 @@ export async function POST(req: NextRequest) {
       `bidder_low = "${bidderLow}"\n` +
       `bidder_high = "${bidderHigh}"\n`;
     writeFileSync(join(root, "commit_helper/Prover.toml"), helperToml);
-    const helperOut = execFileSync("nargo", ["execute"], {
+    const nargoBin = resolveBinary("nargo", root);
+    const sunspotBin = resolveBinary("sunspot", root);
+    const env = executionEnv(root);
+
+    const helperOut = execFileSync(nargoBin, ["execute"], {
       cwd: join(root, "commit_helper"),
       encoding: "utf8",
+      env,
     });
     const m = helperOut.match(/Circuit output:\s*(0x[0-9a-fA-F]+)/);
     if (!m) {
@@ -140,12 +186,13 @@ export async function POST(req: NextRequest) {
       `regulator_y_high = "${regYHigh}"\n`;
     writeFileSync(join(root, "circuits/Prover.toml"), mainToml);
 
-    execFileSync("nargo", ["execute"], {
+    execFileSync(nargoBin, ["execute"], {
       cwd: join(root, "circuits"),
       stdio: "ignore",
+      env,
     });
     execFileSync(
-      "sunspot",
+      sunspotBin,
       [
         "prove",
         "target/circuits.json",
@@ -153,7 +200,7 @@ export async function POST(req: NextRequest) {
         "target/circuits.ccs",
         "target/circuits.pk",
       ],
-      { cwd: join(root, "circuits"), stdio: "ignore" }
+      { cwd: join(root, "circuits"), stdio: "ignore", env }
     );
 
     const proof = readFileSync(join(root, "circuits/target/circuits.proof"));

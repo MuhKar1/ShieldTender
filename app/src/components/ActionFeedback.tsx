@@ -35,7 +35,15 @@ export const ActionFeedback: React.FC = () => {
 
   if (!notice) return null;
   return (
-    <div role={notice.error ? "alert" : "status"} aria-live="polite" className={`action-feedback ${notice.error ? "action-feedback-error" : "action-feedback-success"}`}>
+    <div
+      role={notice.error ? "alert" : "status"}
+      aria-live="polite"
+      className={`fixed top-20 right-4 z-50 flex items-start gap-2 rounded-lg border px-4 py-3 shadow-lg max-w-sm ${
+        notice.error
+          ? "border-rose-500/40 bg-rose-950/95 text-rose-100"
+          : "border-emerald-500/40 bg-emerald-950/95 text-emerald-100"
+      }`}
+    >
       {notice.error ? <CircleAlert className="h-5 w-5 shrink-0" /> : <CheckCircle2 className="h-5 w-5 shrink-0" />}
       <p className="min-w-0 flex-1 text-sm leading-5">{notice.message}</p>
       <button type="button" className="rounded p-1 opacity-70 hover:opacity-100" aria-label="Dismiss message" onClick={() => setNotice(null)}><X className="h-4 w-4" /></button>

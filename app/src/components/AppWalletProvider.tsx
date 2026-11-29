@@ -14,8 +14,6 @@ if (typeof window !== "undefined") {
   window.Buffer = window.Buffer || Buffer;
 }
 
-require("@solana/wallet-adapter-react-ui/styles.css");
-
 export const AppWalletProvider: FC<{ children: ReactNode }> = ({
   children,
 }) => {
