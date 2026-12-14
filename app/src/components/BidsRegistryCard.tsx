@@ -42,7 +42,7 @@ export const BidsRegistryCard: React.FC = () => {
                   {isAdmin ? `Bid #${i + 1}` : "Your bid"}
                 </span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded ${
+                  className={`text-xs px-1.5 py-0.5 rounded ${
                     bid.revealed
                       ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                       : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
@@ -52,12 +52,12 @@ export const BidsRegistryCard: React.FC = () => {
                 </span>
               </div>
               {isAdmin && (
-                <div className="text-[11px] text-slate-400 truncate">
+                <div className="text-xs text-slate-400 truncate">
                   Seller: {bid.bidder.toBase58()}
                 </div>
               )}
               {bid.revealed && (
-                <div className="text-[11px] text-emerald-400 font-bold">
+                <div className="text-xs text-emerald-400 font-bold">
                   Amount: {bid.revealedAmount.toString()}
                 </div>
               )}

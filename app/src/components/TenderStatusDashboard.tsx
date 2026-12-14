@@ -101,13 +101,13 @@ export const TenderStatusDashboard: React.FC = () => {
           <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-300">{tenderData.description}</p>
           <div className="mt-3 rounded-lg border border-slate-700 bg-slate-950/60 p-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                 Tender ID
               </span>
               <button
                 type="button"
                 onClick={copyTenderId}
-                className="rounded-md border border-slate-600 px-2 py-1 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-800"
+                className="rounded-md border border-slate-600 px-2 py-1 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
               >
                 {copied ? "Copied!" : "Copy"}
               </button>

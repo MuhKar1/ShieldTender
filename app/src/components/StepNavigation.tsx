@@ -22,7 +22,7 @@ export const StepNavigation: React.FC = () => {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
         <div>
           <p className="eyebrow">WORKFLOW</p>
-          <h2 className="mt-1 text-lg font-semibold text-slate-900">Tender progress</h2>
+          <h2 className="mt-1 text-lg font-semibold text-slate-100">Tender progress</h2>
         </div>
         <p className="text-xs text-slate-500">Complete each stage to open the next.</p>
       </div>
@@ -46,7 +46,7 @@ export const StepNavigation: React.FC = () => {
                 </span>
                 <span className="mt-3 block text-sm font-semibold">{item.title}</span>
                 <span className="mt-1 block text-xs opacity-70">{item.actor}</span>
-                {!item.open && <span className="mt-2 block text-[11px] opacity-60">{item.step === 5 ? "Opens after reveal deadline" : item.step === 6 ? "Opens after winner selection" : "Complete the prior step"}</span>}
+                {!item.open && <span className="mt-2 block text-xs opacity-60">{item.step === 5 ? "Opens after reveal deadline" : item.step === 6 ? "Opens after winner selection" : "Complete the prior step"}</span>}
               </button>
             </li>
           );

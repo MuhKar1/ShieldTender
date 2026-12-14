@@ -96,7 +96,7 @@ export const RevealBidAction: React.FC = () => {
             <Eye className="w-5 h-5 text-indigo-400" />
             Step 4: Reveal Bid with Zero-Knowledge Proof
           </h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
             The seller opens their sealed offer during the reveal window. The
             program checks the offer and its eligibility proof before it can
             count toward winner selection.
@@ -121,9 +121,9 @@ export const RevealBidAction: React.FC = () => {
         on this device for the connected seller wallet.
       </div>
 
-      <details className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
-        <summary className="cursor-pointer font-medium text-slate-700">What is checked during reveal?</summary>
-        <p className="mt-3 leading-6 text-slate-600">The proof binds the revealed amount to this tender, bidder, budget, stored commitment, and configured regulator key. The protocol accepts only a successful verifier response. This verifier integration is prototype software and requires the verifier program to be deployed and configured for the selected network.</p>
+      <details className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-sm">
+        <summary className="cursor-pointer font-medium text-slate-200">What is checked during reveal?</summary>
+        <p className="mt-3 leading-6 text-slate-400">The proof binds the revealed amount to this tender, bidder, budget, stored commitment, and configured regulator key. The protocol accepts only a successful verifier response. This verifier integration is prototype software and requires the verifier program to be deployed and configured for the selected network.</p>
       </details>
 
       <div className="pt-2">

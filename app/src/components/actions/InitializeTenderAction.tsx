@@ -221,7 +221,7 @@ export const InitializeTenderAction: React.FC = () => {
       {/* ⚡ One-Click Demo Helper */}
       <div className="bg-gradient-to-r from-indigo-950/80 via-slate-900 to-indigo-950/80 border border-indigo-500/30 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mb-1">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mb-1">
             <Sparkles className="w-3 h-3 text-indigo-400" />
             Demo Mode
           </span>
@@ -292,7 +292,7 @@ export const InitializeTenderAction: React.FC = () => {
               className="w-full font-mono text-sm"
               placeholder="10.00"
             />
-            <p className="mt-1 text-[11px] text-slate-500">Locked upfront in the program vault.</p>
+            <p className="mt-1 text-xs text-slate-500">Locked upfront in the program vault.</p>
           </div>
 
           <div>
@@ -305,7 +305,7 @@ export const InitializeTenderAction: React.FC = () => {
               onChange={(e) => setBidDelaySeconds(e.target.value)}
               className="w-full font-mono text-sm"
             />
-            <p className="mt-1 text-[11px] text-slate-500">Period for sealed bid commitments.</p>
+            <p className="mt-1 text-xs text-slate-500">Period for sealed bid commitments.</p>
           </div>
 
           <div>
@@ -318,7 +318,7 @@ export const InitializeTenderAction: React.FC = () => {
               onChange={(e) => setRevealDelaySeconds(e.target.value)}
               className="w-full font-mono text-sm"
             />
-            <p className="mt-1 text-[11px] text-slate-500">Period for revealing salt & proof.</p>
+            <p className="mt-1 text-xs text-slate-500">Period for revealing salt & proof.</p>
           </div>
         </div>
       </div>
@@ -329,7 +329,7 @@ export const InitializeTenderAction: React.FC = () => {
           <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
             Partition C: Separation of Powers & Regulatory Authorities
           </h3>
-          <span className="text-[11px] text-indigo-400 font-mono">Enforced On-Chain</span>
+          <span className="text-xs text-indigo-400 font-mono">Enforced On-Chain</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -351,7 +351,7 @@ export const InitializeTenderAction: React.FC = () => {
               className="w-full font-mono text-xs"
               placeholder="Must differ from Buyer wallet"
             />
-            <p className="mt-1 text-[11px] text-slate-500">Sole authority allowed to pre-approve suppliers.</p>
+            <p className="mt-1 text-xs text-slate-500">Sole authority allowed to pre-approve suppliers.</p>
           </div>
 
           <div>
@@ -364,7 +364,7 @@ export const InitializeTenderAction: React.FC = () => {
               max={5}
               className="w-full font-mono text-xs"
             />
-            <p className="mt-1 text-[11px] text-slate-500">Signatures required to release each milestone.</p>
+            <p className="mt-1 text-xs text-slate-500">Signatures required to release each milestone.</p>
           </div>
 
           <div className="sm:col-span-2">
@@ -413,7 +413,7 @@ export const InitializeTenderAction: React.FC = () => {
                   onChange={(e) => setRegulatorKeyHex(e.target.value)}
                   className="w-full font-mono text-xs text-slate-300"
                 />
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Default: <code>04d73a59...</code> (Matches the prover API deterministic test key).
                 </p>
               </div>

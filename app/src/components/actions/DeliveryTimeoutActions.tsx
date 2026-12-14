@@ -137,7 +137,7 @@ export const DeliveryTimeoutActions: React.FC = () => {
       </div>
 
       {!hasClaim && currentBlockTime >= deliveryDeadline && (
-        <p className="flex items-center gap-2 text-[11px] text-rose-300">
+        <p className="flex items-center gap-2 text-xs text-rose-300">
           <AlertTriangle className="h-3.5 w-3.5" />
           This refunds only the unreleased vault balance. A claim made before the deadline prevents reclaim.
         </p>

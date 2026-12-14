@@ -98,7 +98,7 @@ export const FinalizeWinnerAction: React.FC = () => {
             <Award className="w-5 h-5 text-amber-400" />
             Step 5: Finalize Winner & Excess Budget Refund
           </h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
             After reveal closes, anyone can ask the program to choose the
             lowest valid revealed offer. Any unspent budget returns to the buyer.
           </p>
@@ -122,9 +122,9 @@ export const FinalizeWinnerAction: React.FC = () => {
         </div>
       )}
 
-      <details className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
-        <summary className="cursor-pointer font-medium text-slate-700">How winner selection works</summary>
-        <p className="mt-3 leading-6 text-slate-600">The program checks the full registered bid list, ignores offers without a valid reveal, and selects the lowest valid amount. If offers tie, it uses a deterministic wallet-address order. The buyer cannot choose a different winner after bids are revealed.</p>
+      <details className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-sm">
+        <summary className="cursor-pointer font-medium text-slate-200">How winner selection works</summary>
+        <p className="mt-3 leading-6 text-slate-400">The program checks the full registered bid list, ignores offers without a valid reveal, and selects the lowest valid amount. If offers tie, it uses a deterministic wallet-address order. The buyer cannot choose a different winner after bids are revealed.</p>
       </details>
 
       <button
