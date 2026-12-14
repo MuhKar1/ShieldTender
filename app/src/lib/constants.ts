@@ -30,10 +30,14 @@ export const SUNSPOT_PUBLIC_WITNESS_HEADER_BYTES = 12;
 export const SUNSPOT_PUBLIC_WITNESS_BYTES =
   SUNSPOT_PUBLIC_WITNESS_HEADER_BYTES + SUNSPOT_PUBLIC_INPUTS * 32;
 
-// Deterministic secp256k1 regulator key used by both the on-chain tender and the
-// prover API. Values match circuits/gen_test_vector.mjs (private key =
-// sha256("shieldtender-regulator-dev-key")). The prover API signs each bidder's
-// pubkey with that same key, so proofs verify against the stored regulator key.
+// DEVNET DEMO ONLY. This public key is what a tender records on-chain and what
+// the prover API must sign with. The matching private key used to live in this
+// repository as sha256("shieldtender-regulator-dev-key"), which meant anyone
+// with the source could mint a valid "pre-qualified bidder" signature and the
+// circuit's regulator check was worthless. The prover API now reads the private
+// key from REGULATOR_SECP256K1_PRIVATE_KEY and refuses to sign without it.
+// For any real deployment, generate a fresh keypair and put only the public key
+// here. circuits/gen_test_vector.mjs prints a matching pair for local tests.
 export const DEFAULT_REGULATOR_PUB_X = [
   215, 58, 89, 224, 56, 3, 252, 62, 112, 126, 202, 245, 14, 91, 64, 74, 102,
   100, 2, 27, 237, 86, 9, 3, 201, 32, 226, 133, 85, 15, 176, 255,
