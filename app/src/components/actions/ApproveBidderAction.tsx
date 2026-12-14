@@ -177,7 +177,7 @@ export const ApproveBidderAction: React.FC = () => {
                   className="flex items-center justify-between gap-2 rounded-lg bg-slate-950/60 border border-slate-800 p-2.5"
                 >
                   <div className="min-w-0">
-                    <span className="block text-[11px] text-slate-500">
+                    <span className="block text-xs text-slate-500">
                       Demo Supplier {index + 1}
                     </span>
                     <code
@@ -248,7 +248,7 @@ export const ApproveBidderAction: React.FC = () => {
                 className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800 text-xs font-mono text-slate-300"
               >
                 <span className="truncate">{addr.slice(0, 10)}...{addr.slice(-6)}</span>
-                <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                <span className="text-xs text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
                   Approved
                 </span>
               </div>

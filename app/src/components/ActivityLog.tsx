@@ -12,13 +12,13 @@ export const ActivityLog: React.FC = () => {
         Live Transaction & Event Log
         <button
           onClick={clearLogs}
-          className="text-[10px] text-slate-500 hover:text-slate-300"
+          className="text-xs text-slate-500 hover:text-slate-300"
         >
           Clear
         </button>
       </span>
 
-      <div className="h-64 overflow-y-auto custom-scrollbar font-mono text-[11px] text-slate-300 bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-1">
+      <div className="h-64 overflow-y-auto custom-scrollbar font-mono text-xs text-slate-300 bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-1">
         {logs.length === 0 ? (
           <div className="text-slate-500 italic">No activity recorded yet.</div>
         ) : (

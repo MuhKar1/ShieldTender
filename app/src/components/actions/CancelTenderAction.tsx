@@ -86,7 +86,7 @@ export const CancelTenderAction: React.FC = () => {
           <AlertTriangle className="w-4 h-4 text-rose-400" />
           Buyer Cancellation Safeguards (Emergency Full Refund)
         </span>
-        <span className="text-[11px] text-slate-400 font-mono">
+        <span className="text-xs text-slate-400 font-mono">
           Actor: Buyer (Admin)
         </span>
       </div>
@@ -100,7 +100,7 @@ export const CancelTenderAction: React.FC = () => {
       </p>
 
       {!cancelAllowed && tenderStatus === "Active" && (
-        <div className="text-[11px] text-amber-400 italic">
+        <div className="text-xs text-amber-400 italic">
           Cancellation is currently locked: bids have been committed or the reveal window is ongoing.
         </div>
       )}

@@ -97,7 +97,7 @@ export const CommitBidAction: React.FC = () => {
             <Lock className="w-5 h-5 text-emerald-400" />
             Step 3: Commit Sealed Bid
           </h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
             Submit one offer before the bid deadline. Your amount stays sealed
             until the reveal stage. The seller wallet remains visible on-chain.
           </p>
@@ -142,9 +142,9 @@ export const CommitBidAction: React.FC = () => {
         can make this bid impossible to reveal.
       </div>
 
-      <details className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
-        <summary className="cursor-pointer font-medium text-slate-700">How the sealed offer works</summary>
-        <p className="mt-3 leading-6 text-slate-600">The program records one commitment per approved wallet and tender. A private opening is saved in this browser so the bidder can reveal the amount later. Keep this browser data safe; losing it can make the offer impossible to reveal.</p>
+      <details className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-sm">
+        <summary className="cursor-pointer font-medium text-slate-200">How the sealed offer works</summary>
+        <p className="mt-3 leading-6 text-slate-400">The program records one commitment per approved wallet and tender. A private opening is saved in this browser so the bidder can reveal the amount later. Keep this browser data safe; losing it can make the offer impossible to reveal.</p>
       </details>
 
       <div className="pt-2 space-y-2">

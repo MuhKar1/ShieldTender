@@ -91,6 +91,13 @@ pub fn handle_initialize_tender(
             !approvers[..index].contains(approver),
             CustomError::InvalidMultisig
         );
+        // Separation of powers: an approver who is also the buyer or the
+        // registrar can reach the threshold alone, making the multisig a
+        // single-signature release. Both already hold distinct powers.
+        require!(
+            *approver != ctx.accounts.authority.key() && *approver != registrar,
+            CustomError::InvalidMultisig
+        );
     }
 
     let tender = &mut ctx.accounts.tender;

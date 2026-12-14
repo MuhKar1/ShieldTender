@@ -380,6 +380,49 @@ describe("shieldtender auction flow", () => {
       rejected,
       "the approval threshold must be at least two distinct approvers"
     );
+
+    // An approver who is also the buyer (or the registrar) could satisfy the
+    // threshold alone, so the multisig would be a single-signature release.
+    for (const conflicted of [
+      [buyer.publicKey, approver2.publicKey],
+      [registrar.publicKey, approver2.publicKey],
+    ]) {
+      let conflictRejected = false;
+      try {
+        await program.methods
+          .initializeTender(
+            MAX_BUDGET,
+            registrar.publicKey,
+            regulatorPubKeyX,
+            regulatorPubKeyY,
+            conflicted,
+            2,
+            new BN(deadline),
+            new BN(deadline + 120),
+            new BN(180),
+            new BN(60),
+            "Conflicted approver test",
+            "Tender metadata for validation testing."
+          )
+          .accountsPartial({
+            tender: tender.publicKey,
+            authority: buyer.publicKey,
+            tokenMint: mint,
+            buyerTokenAccount: buyerAta,
+            vaultAccount: vaultPda(tender.publicKey),
+            tokenProgram: TOKEN_PROGRAM_ID,
+            systemProgram: SystemProgram.programId,
+          })
+          .signers([buyer, tender])
+          .rpc();
+      } catch {
+        conflictRejected = true;
+      }
+      assert.isTrue(
+        conflictRejected,
+        `approver ${conflicted[0].toBase58()} must be independent of buyer and registrar`
+      );
+    }
   });
 
   it("rejects zero delivery or review windows", async () => {
@@ -713,6 +756,56 @@ describe("shieldtender auction flow", () => {
     assert.isTrue(earlyReleaseRejected, "release must wait for review_window");
   });
 
+  it("rejects milestone approval before any delivery is claimed", async () => {
+    const tender = Keypair.generate();
+    await initialize(tender);
+    await preparePendingTender(tender);
+    const approve = () =>
+      program.methods
+        .approveMilestone()
+        .accountsPartial({
+          tender: tender.publicKey,
+          tokenMint: mint,
+          vaultAccount: vaultPda(tender.publicKey),
+          winnerTokenAccount: bidderAta,
+          tokenProgram: TOKEN_PROGRAM_ID,
+        })
+        .remainingAccounts([
+          { pubkey: approver.publicKey, isSigner: true, isWritable: false },
+          { pubkey: approver2.publicKey, isSigner: true, isWritable: false },
+        ])
+        .signers([approver, approver2])
+        .rpc();
+
+    let unclaimedRejected = false;
+    try {
+      await approve();
+    } catch {
+      unclaimedRejected = true;
+    }
+    assert.isTrue(
+      unclaimedRejected,
+      "a tranche must not be released with no delivery claim on record"
+    );
+    // Funds must not have moved: the vault still holds the full budget.
+    assert.equal(
+      (await getAccount(provider.connection, vaultPda(tender.publicKey))).amount.toString(),
+      MAX_BUDGET.toString()
+    );
+
+    await program.methods
+      .claimDelivery()
+      .accountsPartial({ tender: tender.publicKey, winner: bidder.publicKey })
+      .signers([bidder])
+      .rpc();
+    await approve();
+    assert.equal(
+      (await program.account.tender.fetch(tender.publicKey)).milestone,
+      1,
+      "approval succeeds once a claim exists"
+    );
+  });
+
   it("refunds exactly the unreleased balance after an unclaimed delivery deadline", async () => {
     const tender = Keypair.generate();
     await initialize(tender);
@@ -791,6 +884,13 @@ describe("shieldtender auction flow", () => {
     const tender = Keypair.generate();
     await initialize(tender);
     await preparePendingTender(tender);
+    // Approvals pay out only against a claimed delivery, so claim milestone one
+    // first; the default under test is the second one.
+    await program.methods
+      .claimDelivery()
+      .accountsPartial({ tender: tender.publicKey, winner: bidder.publicKey })
+      .signers([bidder])
+      .rpc();
     const firstMilestoneStarted = (await program.account.tender.fetch(tender.publicKey))
       .milestoneStartedAt.toNumber();
     await program.methods

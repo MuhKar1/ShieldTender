@@ -48,6 +48,12 @@ pub fn handle_approve_milestone(ctx: Context<ApproveMilestone>) -> Result<()> {
     );
     require!(tender.milestone < 2, CustomError::InvalidState);
     require!(tender.winning_bid_amount > 0, CustomError::InvalidBudget);
+    // Approvals can only pay out against an actual delivery claim. Without one
+    // the winner has asserted nothing on-chain, yet the buyer's refund right
+    // (reclaim_undelivered) is extinguished once the tranche is paid, so the
+    // escrow could be drained with no delivery ever claimed. Mirrors the
+    // claimed_at check in release_after_review.
+    require!(tender.claimed_at != 0, CustomError::InvalidState);
     require!(
         !ctx.remaining_accounts.is_empty(),
         CustomError::InvalidApproval

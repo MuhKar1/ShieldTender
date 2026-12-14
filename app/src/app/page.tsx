@@ -29,7 +29,8 @@ import {
   ChevronDown,
   RefreshCw,
   Clock,
-  Sparkles,
+  Gavel,
+  Radio,
 } from "lucide-react";
 
 /**
@@ -68,7 +69,12 @@ function ShieldTenderContent() {
     fetchPublicTenders,
     currentBlockTime,
     tokenDecimals,
+    isDevnet,
   } = useTender();
+
+  // The context polls the cluster every ~10s, so a fresh block timestamp is the
+  // cheapest honest signal that RPC is alive.
+  const connected = currentBlockTime > 0;
 
   const [tenderAddress, setTenderAddress] = useState("");
   const [showTendersList, setShowTendersList] = useState(true);
@@ -103,28 +109,48 @@ function ShieldTenderContent() {
         <section className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-slate-800">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                {dashboard === "buyer" ? "🏛️ Buyer Procurement Console" : "👷 Supplier Bidding Portal"}
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                {dashboard === "buyer" ? (
+                  <>
+                    <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    Buyer console
+                  </>
+                ) : (
+                  <>
+                    <Gavel className="w-3.5 h-3.5" aria-hidden="true" />
+                    Supplier bidding
+                  </>
+                )}
               </span>
-              <span className="text-xs text-slate-500">Solana Devnet</span>
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                <Radio className="w-3.5 h-3.5" aria-hidden="true" />
+                {isDevnet ? "Solana Devnet" : "Solana"}
+              </span>
             </div>
             <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">
               {dashboard === "buyer"
                 ? "Manage Confidential Procurements"
                 : "Sealed Bidding & Zero-Knowledge Reveals"}
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-400 max-w-2xl">
+            <p className="mt-1 text-sm text-slate-400 max-w-2xl">
               {dashboard === "buyer"
                 ? "Initialize sealed tenders, pre-approve verified suppliers, settle lowest-bid winners, and authorize multisig milestone payouts."
                 : "Submit cryptographic sealed commitments without disclosing your bid price, then reveal with Groth16 ZK proofs."}
             </p>
           </div>
 
-          {/* Quick Stats or Demo Indicator */}
-          <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 p-2 rounded-xl text-xs">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span className="text-slate-400">Devnet Protocol:</span>
-            <span className="font-mono text-slate-200 font-semibold">Active</span>
+          {/* Connection state, read from the live cluster rather than asserted. */}
+          <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-xs">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                connected ? "bg-emerald-400 animate-pulse" : "bg-slate-600"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="text-slate-400">Cluster:</span>
+            <span className="font-mono text-slate-200 font-semibold">
+              {connected ? "connected" : "connecting…"}
+            </span>
           </div>
         </section>
 
@@ -229,7 +255,7 @@ function ShieldTenderContent() {
                               <span className="text-xs font-semibold text-slate-200 truncate">
                                 {tender.title}
                               </span>
-                              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
+                              <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
                                 {tender.status.active
                                   ? isAccepting
                                     ? "Bids Open"
@@ -241,7 +267,7 @@ function ShieldTenderContent() {
                                   : "Closed"}
                               </span>
                             </div>
-                            <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                            <div className="mt-2 flex items-center justify-between text-xs text-slate-400">
                               <span>
                                 Budget:{" "}
                                 <strong className="text-slate-200">
@@ -313,7 +339,7 @@ function ShieldTenderContent() {
                 <details className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-xs group" open>
                   <summary className="cursor-pointer font-semibold text-slate-200 flex items-center justify-between pb-2 border-b border-slate-800">
                     <span>Seller Bids Registry</span>
-                    <span className="text-[11px] font-normal text-slate-400">On-Chain</span>
+                    <span className="text-xs font-normal text-slate-400">On-Chain</span>
                   </summary>
                   <div className="mt-4">
                     <BidsRegistryCard />
@@ -323,7 +349,7 @@ function ShieldTenderContent() {
                 <details className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-xs group">
                   <summary className="cursor-pointer font-semibold text-slate-200 flex items-center justify-between pb-2 border-b border-slate-800">
                     <span>Protocol Activity Log</span>
-                    <span className="text-[11px] font-normal text-slate-400">Live RPC</span>
+                    <span className="text-xs font-normal text-slate-400">Live RPC</span>
                   </summary>
                   <div className="mt-4">
                     <ActivityLog />
@@ -421,14 +447,14 @@ function ShieldTenderContent() {
                         <strong className="text-xs text-slate-200 truncate">
                           {tender.title}
                         </strong>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
+                        <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
                           {isAccepting ? "Bids Open" : "Reveals Open"}
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-slate-400 line-clamp-2">
                         {tender.description}
                       </p>
-                      <div className="mt-2 text-[11px] text-slate-500 flex justify-between">
+                      <div className="mt-2 text-xs text-slate-500 flex justify-between">
                         <span>Max Budget: {formatTokenAmount(tender.maxBudget.toString(), tokenDecimals)} USDC</span>
                         <span>{tender.approvedBidderCount}/10 slots</span>
                       </div>
