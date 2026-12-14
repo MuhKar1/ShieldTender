@@ -254,12 +254,12 @@ bid, and the unused escrow above the winning bid is refunded to the buyer during
 
 | Instruction | Caller | Effect |
 | --- | --- | --- |
-| `initialize_tender` | buyer | Creates the `Tender`, transfers `max_budget` into the vault PDA, opens the auction. Validates title/description byte limits, registrar ≠ buyer, 2–5 approvers with threshold 2..N, positive windows, classic-SPL mint. |
+| `initialize_tender` | buyer | Creates the `Tender`, transfers `max_budget` into the vault PDA, opens the auction. Validates title/description byte limits, registrar ≠ buyer, 2–5 approvers with threshold 2..N where no approver is the buyer or the registrar, positive windows, classic-SPL mint. |
 | `approve_bidder` | registrar | Creates an `ApprovedBidder` PDA for a wallet (before `bid_deadline`, while `Active`). |
 | `commit_bid` | approved bidder | Stores the 32-byte Poseidon commitment in a new `Bid` PDA (one per wallet). |
 | `reveal_bid` | bidder | After `bid_deadline`: verifies the Groth16 proof + witness (Sunspot CPI), checks the witness against tender/bid state, records `revealed_amount`, sets `revealed = true`. |
 | `finalize_winner` | anyone | After `reveal_deadline`: ranks all revealed bids (lowest amount, tie → lowest bidder pubkey), sets `winner`, refunds unused escrow, moves to `PENDINGDELIVERY`. |
-| `approve_milestone` | approvers (≥ threshold) | Releases the current 40%/60% tranche to the winner's token account. |
+| `approve_milestone` | approvers (≥ threshold) | Releases the current 40%/60% tranche to the winner's token account. **Requires a delivery claim for the current milestone** (`InvalidState` otherwise) so escrow cannot be released against no claimed delivery. |
 | `claim_delivery` | winner | Records the delivery claim for the current milestone before its deadline. |
 | `release_after_review` | anyone | After a delivery claim + review window, releases the tranche even if approvers stall. |
 | `reclaim_undelivered` | anyone | If the winner never claims delivery, refunds remaining escrow to the buyer and marks `DEFAULTED`. |
@@ -277,6 +277,12 @@ bid, and the unused escrow above the winning bid is refunded to the buyer during
 
 - **Separation of powers:** `registrar != authority` (`InvalidRegistrar`); the buyer funds but
   cannot whitelist bidders or unilaterally release funds.
+- **Approver independence:** no approver may be the buyer or the registrar (`InvalidMultisig`).
+  Both already hold distinct powers, so letting either into the quorum would reduce the multisig
+  to a single-signature release.
+- **No payout without a delivery claim:** `approve_milestone` requires `claimed_at != 0`
+  (`InvalidState`). Without it the buyer's `reclaim_undelivered` right would be extinguished by a
+  tranche paid against no delivery claim at all.
 - **Verifier pinning:** `ZK_VERIFIER_PROGRAM_ID` is a compile-time constant — a caller cannot
   swap in a verifier that accepts arbitrary proofs.
 - **Witness binding:** before the CPI, the program reconstructs the expected 11 public inputs
@@ -318,10 +324,14 @@ The browser never runs `nargo`/`sunspot` directly. The route:
 1. Receives `{ action, tender, bidder, amount, nonce, maxBudget }`.
 2. For `action = "commitment"`, writes `commit_helper/Prover.toml` and runs `nargo execute`
    to return the Poseidon commitment.
-3. For `action = "prove"`, additionally derives the deterministic regulator key
-   (`sha256("shieldtender-regulator-dev-key")`), signs the bidder's raw 32-byte pubkey
-   (secp256k1, `prehash: false`, `lowS: true`), writes `circuits/Prover.toml`, runs
-   `nargo execute` + `sunspot prove`, and returns `{ commitment, proof (base64), witness (base64) }`.
+3. For `action = "prove"`, reads the regulator key from the **`REGULATOR_SECP256K1_PRIVATE_KEY`**
+   environment variable, signs the bidder's raw 32-byte pubkey (secp256k1, `prehash: false`,
+   `lowS: true`), writes `circuits/Prover.toml`, runs `nargo execute` + `sunspot prove`, and
+   returns `{ commitment, proof (base64), witness (base64) }`.
+
+   There is no default and no fallback: without the variable the route returns **503** rather
+   than signing with a guessable key. Its public half must be the regulator key pinned on the
+   tender, or the circuit's `verify_signature` fails and the reveal is rejected on-chain.
 
 `reveal_bid` then submits that proof + witness on-chain, where the Sunspot verifier accepts it.
 
@@ -401,7 +411,7 @@ with a single wallet. Each has a clearly-defined production equivalent.
 | Concern | Demo (current) | Real-world (production) |
 | --- | --- | --- |
 | **Registrar & approvers** | `app/src/lib/demoHarness.ts` generates ephemeral registrar + two approver keypairs in the browser; the demo pays their PDA rent and they "sign" atomically. | Real, independent registrar and approver wallets (hardware-backed) held by separate institutions. |
-| **Regulator key** | A deterministic secp256k1 key derived from `sha256("shieldtender-regulator-dev-key")`; the `/api/zk` server signs every bidder pubkey with it. | A regulator's real secp256k1 key (HSM/KMS); suppliers obtain an eligibility signature out-of-band after licensing. |
+| **Regulator key** | The `/api/zk` server signs every bidder pubkey with the key in `REGULATOR_SECP256K1_PRIVATE_KEY` (`app/.env.example`); its public half must match the regulator key pinned on the tender. | A regulator's real secp256k1 key (HSM/KMS); suppliers obtain an eligibility signature out-of-band after licensing. |
 | **Demo suppliers** | Two hard-coded demo supplier wallets (`DEMO_SUPPLIER_WALLETS`) are pre-listed for one-click approval. | Bidders submit their own wallets; the registrar approves each explicitly. |
 | **Bid secret storage** | Bid amount + nonce are kept in browser `localStorage` (keyed by tender+bidder) so the same device can reopen the commitment. | The bidder stores the secret in a wallet/secure enclave; the commitment is device-independent. |
 | **Deadlines** | 90s / 120s bidding & reveal windows for a fast demo. | Days/weeks-long windows set by the buyer. |
@@ -432,8 +442,9 @@ The ZK toolchain is the only unusual dependency. Everything else is standard Sol
 | Sunspot | latest | `git clone https://github.com/reilabs/sunspot && cd sunspot && go build ./...` (requires Go 1.24+) |
 | Go | 1.24+ | https://go.dev/dl |
 
-> The repo ships local copies at `bin/nargo` and `bin/sunspot`, and `app/src/app/api/zk/route.ts`
-> resolves them as a fallback, so the web app works even if these are not on `PATH`.
+> `app/src/app/api/zk/route.ts` resolves the binaries from `<repo>/bin/` (a local override
+> location), the usual install locations, and finally `PATH`. `bin/` is gitignored and ships
+> nothing, so on a fresh clone you must have `nargo` and `sunspot` on `PATH` or the prover fails.
 
 ### 10.2 Circuit artifact flow (the exact Sunspot pipeline)
 
@@ -505,7 +516,7 @@ that reuses the vendored Poseidon library so JS never re-implements the hash.
 | Demo escrow mint (devnet USDC) | `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` |
 | Demo supplier wallet 1 | `4cVurxWiG3AaVXbw6kgGMPAA6h43U3axvqN7FhCKCyfu` |
 | Demo supplier wallet 2 | `Gk1RsTnMKosNzizUHsdxojpzCSdkiqeTpVDjR2HXJHhL` |
-| Demo regulator (secp256k1) | derived from `sha256("shieldtender-regulator-dev-key")` (X/Y stored per tender) |
+| Demo regulator (secp256k1) | whatever key you set in `REGULATOR_SECP256K1_PRIVATE_KEY` — the X/Y stored per tender, and no longer a value derived from anything in the repo |
 
 ---
 

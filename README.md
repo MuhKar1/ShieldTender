@@ -108,6 +108,15 @@ The protocol and Sunspot Groth16 ZK verifier are deployed and operational on **S
 * **Unclaimed Delivery Refund**: If the contractor fails to deliver, unreleased escrow funds can be reclaimed by the buyer.
 * **Emergency Cancellation**: The buyer can cancel and recover 100% of escrowed funds **only** before any bids are placed, or after an expired reveal window where zero valid bids were revealed.
 
+Two further guards enforced on-chain, each closing a path by which escrow could be drained:
+
+* **No payout without a delivery claim**. `approve_milestone` requires a recorded delivery claim
+  for the current milestone. Otherwise the winner's buyer-refund right (`reclaim_undelivered`)
+  would be extinguished by a tranche paid against no delivery ever being claimed.
+* **Approver independence**. No approver may be the buyer or the registrar. Both already hold
+  distinct powers; letting either also sit in the approval quorum would reduce the multisig to
+  a single signature.
+
 ---
 
 ## 5. Running the Application
@@ -115,12 +124,27 @@ The protocol and Sunspot Groth16 ZK verifier are deployed and operational on **S
 ### Prerequisites
 * Node.js v18+
 * Solana Devnet wallet (with Devnet SOL and test USDC from Circle's faucet)
-* (Optional) `nargo` and `sunspot` installed for local proof generation
+* `nargo` (Noir **1.0.0-beta.22**) and `sunspot` on `PATH` — **required, not optional**.
+  Every commit and reveal runs a real Groth16 proof through `/api/zk`, which shells out
+  to both. Full install: [ARCHITECTURE.md §10](ARCHITECTURE.md#10-developer-setup-nargo--sunspot).
+* `REGULATOR_SECP256K1_PRIVATE_KEY` — the secp256k1 private key whose **public** half is the
+  regulator key pinned on the tender. There is no default key and no fallback; without it the
+  prover returns **503** and no bid can be committed or revealed. See `app/.env.example`.
 
 ### Start the Next.js Frontend
 ```bash
 cd app
 npm install
+cp .env.example .env      # then set REGULATOR_SECP256K1_PRIVATE_KEY
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) to access the interactive Buyer & Seller dashboards.
+Open [http://localhost:3000](http://localhost:3000) for the buyer console, or
+`http://localhost:3000/seller` for the supplier console. (`/admin` and `/bidder` are aliases
+for the two.) Route rewrites live in `app/next.config.mjs`.
+
+> **Deploying to Vercel:** the frontend, wallet connection, browsing, finalizing and milestone
+> approvals all work as static client-side RPC. **Bidding does not** — `/api/zk` shells out to
+> `nargo`/`sunspot` and reads gitignored circuit artifacts on a read-only filesystem, so commit
+> and reveal fail. The failure surfaces as the raw prover error in the activity log and toast;
+> a dedicated "proving unavailable on this deployment" notice is part of the outstanding UI
+> work, not something the current build has. Run the prover locally or on a Node host.
